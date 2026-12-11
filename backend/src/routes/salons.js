@@ -82,12 +82,13 @@ router.get('/:id(\\d+)/availability', validate(availabilitySchema, 'query'), asy
   const slots = [];
   for (let start = firstSlot; start + duration <= close; start += 30) {
     const time = timeLabel(start);
-if (isFuture(date, time)) {   
-   const overlaps = booked.some((appointment) => {
-      const bookedStart = timeToMinutes(appointment.time);
-      return start < bookedStart + appointment.duration_min && bookedStart < start + duration;
-    });
-    if (!overlaps) slots.push(time);
+    if (isFuture(date, time)) {
+      const overlaps = booked.some((appointment) => {
+        const bookedStart = timeToMinutes(appointment.time);
+        return start < bookedStart + appointment.duration_min && bookedStart < start + duration;
+      });
+      if (!overlaps) slots.push(time);
+    }
   }
   return res.json({ slots, scheduleConfigured: true });
 }));
