@@ -109,7 +109,7 @@ describe('Recommendations (FR-13, FR-20)', () => {
     expect(res.body.makeup.some((m) => m.category === 'lipstick' && m.product.shadeHex)).toBe(true);
   });
 
-    test('ranks lipsticks by undertone and skin type (FR-16)', async () => {
+  test('ranks lipsticks by undertone and skin type (FR-16)', async () => {
     const res = await request(app)
       .get('/api/recommendations?faceShape=oval&skinType=oily&undertone=warm');
     expect(res.status).toBe(200);

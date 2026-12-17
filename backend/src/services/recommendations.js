@@ -77,7 +77,7 @@ async function recommend({
     });
   });
 
-    // With personal answers, lipsticks and earrings are ranked by score (FR-16).
+  // With personal answers, lipsticks and earrings are ranked by score (FR-16).
   if (skinType || undertone) {
     const profile = { skinTone, skinType, undertone };
     const lipsticks = await scoredProducts('lipstick', profile, 3);

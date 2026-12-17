@@ -57,7 +57,7 @@ async function seed() {
       );
     }
 
-        // Scoring attributes. Skin tones come from the seeded rules; lipstick finish from the name.
+    // Scoring attributes. Skin tones come from the seeded rules; lipstick finish from the name.
     const UNDERTONE_BY_SHADE = {
       warm: ['Coral Bloom', 'Terracotta', 'Brick Spice', 'Caramel Nude', 'Mocha Brown', 'Gold'],
       cool: ['Berry Wine', 'Deep Plum', 'Pink Petal', 'Fuchsia Pop', 'Silver', 'Emerald'],
@@ -80,7 +80,7 @@ async function seed() {
           [undertone, finish, tones, productIds[`${name}|${shadeName}`]],
         );
       }
-    }const owners = [userIds['owner@beautyar.et'], userIds['owner@beautyar.et'], userIds['owner2@beautyar.et'], userIds['owner2@beautyar.et']];
+    } const owners = [userIds['owner@beautyar.et'], userIds['owner@beautyar.et'], userIds['owner2@beautyar.et'], userIds['owner2@beautyar.et']];
     const salonIds = [];
     // eslint-disable-next-line no-restricted-syntax
     for (const [i, s] of salons.entries()) {
