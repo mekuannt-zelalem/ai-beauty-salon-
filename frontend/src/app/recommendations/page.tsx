@@ -24,7 +24,7 @@ export default function RecommendationsPage() {
     api<{ analysis: { face_shape: FaceAnalysisResult["faceShape"]; skin_tone: FaceAnalysisResult["skinTone"]; confidence: number | null; ita: number | null; is_manual: boolean } | null }>("/analyses/latest").then(async ({ analysis: row }) => {
       if (!row || cancelled) return;
       const result: FaceAnalysisResult = { faceShape: row.face_shape, skinTone: row.skin_tone, confidence: row.confidence, ita: row.ita, isManual: row.is_manual };
-      const recs = await api<Recommendations>(`/recommendations?faceShape=${result.faceShape}&skinTone=${result.skinTone}`);
+      const recs = await api<Recommendations>(`/recommendations?faceShape=${result.faceShape}&skinTone=${result.skinTone}${result.skinType ? `&skinType=${result.skinType}` : ""}${result.undertone ? `&undertone=${result.undertone}` : ""}`);{result.faceShape}&skinTone=${result.skinTone}`);
       if (!cancelled) { if (recs.makeup?.length) setRecommendations(recs); }
     }).catch(() => undefined);
     return () => { cancelled = true; };

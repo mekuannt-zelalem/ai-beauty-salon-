@@ -186,7 +186,7 @@ function AnalysisContent() {
     setLoading(true);
     setError(null);
     try {
-      setRecs(await api<Recommendations>(`/recommendations?faceShape=${a.faceShape}&skinTone=${a.skinTone}`));
+            setRecs(await api<Recommendations>(`/recommendations?faceShape=${a.faceShape}&skinTone=${a.skinTone}${a.skinType ? `&skinType=${a.skinType}` : ""}${a.undertone ? `&undertone=${a.undertone}` : ""}`));
     } catch (e) {
       setError(`${errorMessage(e)}`);
     } finally {

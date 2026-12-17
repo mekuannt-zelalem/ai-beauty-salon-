@@ -57,7 +57,30 @@ async function seed() {
       );
     }
 
-    const owners = [userIds['owner@beautyar.et'], userIds['owner@beautyar.et'], userIds['owner2@beautyar.et'], userIds['owner2@beautyar.et']];
+        // Scoring attributes. Skin tones come from the seeded rules; lipstick finish from the name.
+    const UNDERTONE_BY_SHADE = {
+      warm: ['Coral Bloom', 'Terracotta', 'Brick Spice', 'Caramel Nude', 'Mocha Brown', 'Gold'],
+      cool: ['Berry Wine', 'Deep Plum', 'Pink Petal', 'Fuchsia Pop', 'Silver', 'Emerald'],
+      neutral: ['Nude Rose', 'Classic Red', 'Chocolate', 'Pearl'],
+    };
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [name, category, , shadeName] of products) {
+      if (category === 'lipstick' || category === 'earrings') {
+        const undertone = Object.keys(UNDERTONE_BY_SHADE)
+          .find((u) => UNDERTONE_BY_SHADE[u].includes(shadeName)) || 'any';
+        let finish = null;
+        if (name.includes('Matte')) finish = 'matte';
+        if (name.includes('Satin')) finish = 'satin';
+        const tones = [...new Set(rules
+          .filter((r) => r[6] === `${name}|${shadeName}` && r[1])
+          .map((r) => r[1]))];
+        // eslint-disable-next-line no-await-in-loop
+        await client.query(
+          'UPDATE products SET undertone = $1, finish = $2, suits_tones = $3 WHERE id = $4',
+          [undertone, finish, tones, productIds[`${name}|${shadeName}`]],
+        );
+      }
+    }const owners = [userIds['owner@beautyar.et'], userIds['owner@beautyar.et'], userIds['owner2@beautyar.et'], userIds['owner2@beautyar.et']];
     const salonIds = [];
     // eslint-disable-next-line no-restricted-syntax
     for (const [i, s] of salons.entries()) {
