@@ -50,6 +50,13 @@ CREATE TABLE IF NOT EXISTS products (
 );
 CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
 
+-- Attributes used to score shades and earrings (Report Table 3.4).
+ALTER TABLE products ADD COLUMN IF NOT EXISTS undertone VARCHAR(10)
+  CHECK (undertone IN ('warm','cool','neutral','any'));
+ALTER TABLE products ADD COLUMN IF NOT EXISTS finish VARCHAR(10)
+  CHECK (finish IN ('matte','satin','cream','gloss'));
+ALTER TABLE products ADD COLUMN IF NOT EXISTS suits_tones TEXT[] NOT NULL DEFAULT '{}';
+
 -- Keep the category CHECK in sync on databases created before new categories existed.
 ALTER TABLE products DROP CONSTRAINT IF EXISTS products_category_check;
 ALTER TABLE products ADD CONSTRAINT products_category_check

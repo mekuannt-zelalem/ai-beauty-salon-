@@ -1,11 +1,42 @@
 const { query } = require('../db');
-
+const { scoreProduct } = require('./scoring');
 /**
  * Rule-based recommendation engine (Report Section 3.2 / UC-05).
  * A rule matches when its face_shape and skin_tone are equal to the input or NULL (wildcard).
  * More specific rules (both fields set) are ranked first, then by priority.
  */
-async function recommend({ faceShape, skinTone, limitPerType = 8 }) {
+async function scoredProducts(category, profile, limit) {
+  const { rows } = await query(
+    'SELECT * FROM products WHERE is_active AND category = $1 ORDER BY id',
+    [category],
+  );
+  return rows
+    .map((p) => ({ p, ...scoreProduct(p, profile) }))
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ p, reasons }) => ({
+      ruleId: `product-${p.id}`,
+      category: p.category,
+      value: [p.name, p.shade_name].filter(Boolean).join(' - '),
+      reason: reasons.join('. '),
+      matchedOn: profile,
+      product: {
+        id: p.id,
+        name: p.name,
+        category: p.category,
+        brand: p.brand,
+        shadeHex: p.shade_hex,
+        shadeName: p.shade_name,
+        style: p.style,
+        imageUrl: p.image_url,
+      },
+    }));
+}
+
+async function recommend({
+  faceShape, skinTone, skinType, undertone, limitPerType = 8,
+}) {
   const { rows } = await query(
     `SELECT r.id, r.face_shape, r.skin_tone, r.item_type, r.category, r.value, r.reason, r.priority,
             p.id AS product_id, p.name AS product_name, p.category AS product_category,
@@ -46,6 +77,18 @@ async function recommend({ faceShape, skinTone, limitPerType = 8 }) {
     });
   });
 
+  // With personal answers, lipsticks and earrings are ranked by score (FR-16).
+  if (skinType || undertone) {
+    const profile = { skinTone, skinType, undertone };
+    const lipsticks = await scoredProducts('lipstick', profile, 3);
+    const earrings = await scoredProducts('earrings', profile, 3);
+    if (lipsticks.length) {
+      grouped.makeup = [...lipsticks, ...grouped.makeup.filter((r) => r.category !== 'lipstick')];
+    }
+    if (earrings.length) {
+      grouped.accessory = [...earrings, ...grouped.accessory.filter((r) => r.category !== 'earrings')];
+    }
+  }
   return {
     faceShape: faceShape || null,
     skinTone: skinTone || null,

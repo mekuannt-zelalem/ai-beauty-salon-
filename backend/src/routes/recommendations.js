@@ -6,7 +6,7 @@ const { requireAuth, requireRole } = require('../middleware/auth');
 const { asyncHandler, notFound, badRequest } = require('../utils/errors');
 const { recommend } = require('../services/recommendations');
 const {
-  FACE_SHAPES, SKIN_TONES, ITEM_TYPES, PRODUCT_CATEGORIES,
+  FACE_SHAPES, SKIN_TONES, SKIN_TYPES, UNDERTONES, ITEM_TYPES, PRODUCT_CATEGORIES,
 } = require('../utils/constants');
 
 const router = express.Router();
@@ -16,11 +16,17 @@ router.get(
   validate(z.object({
     faceShape: z.enum(FACE_SHAPES).optional(),
     skinTone: z.enum(SKIN_TONES).optional(),
+    skinType: z.enum(SKIN_TYPES).optional(),
+    undertone: z.enum(UNDERTONES).optional(),
   }), 'query'),
   asyncHandler(async (req, res) => {
-    const { faceShape, skinTone } = req.validatedQuery;
+    const {
+      faceShape, skinTone, skinType, undertone,
+    } = req.validatedQuery;
     if (!faceShape && !skinTone) throw badRequest('Provide faceShape and/or skinTone');
-    res.json(await recommend({ faceShape, skinTone }));
+    res.json(await recommend({
+      faceShape, skinTone, skinType, undertone,
+    }));
   }),
 );
 
